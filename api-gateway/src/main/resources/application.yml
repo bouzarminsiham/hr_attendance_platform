@@ -44,10 +44,12 @@ spring:
 
 security:
   jwt:
-    # Base64, >= 256 bits, identique à auth-service. NE PAS committer la vraie valeur.
+    # Texte brut, 32 caractères minimum, identique à auth-service. NE PAS committer la vraie valeur.
     secret: ${JWT_SECRET}
     public-paths:
       - /api/auth/login
+      - /api/auth/refresh
+      - /api/auth/logout
       - /actuator/health
 
 management:
