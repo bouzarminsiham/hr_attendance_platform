@@ -32,7 +32,20 @@ services:
       - "8080:8080"
     networks: [hr-net]
 
-  # auth-service:        build: ./auth-service        (port 8081, auth_db)
+  auth-service:
+    build: ./auth-service
+    environment:
+      DB_HOST: postgres
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [hr-net]   # pas de port publié : accessible uniquement via api-gateway
+
   # employee-service:    build: ./employee-service    (port 8082, employee_db)
   # attendance-service:  build: ./attendance-service  (port 8083, attendance_db)
   # leave-service:       build: ./leave-service       (port 8084, leave_db)

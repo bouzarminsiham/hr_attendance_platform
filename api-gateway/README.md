@@ -5,7 +5,8 @@ Point d'entrée unique de la plateforme RH (Spring Cloud Gateway).
 ## Responsabilités (et rien d'autre)
 - Routage `/api/**` vers les microservices
 - Validation du JWT (signature + expiration)
-- Injection de `X-User-Id` / `X-User-Role` vers les services (les en-têtes du client sont supprimés)
+- Injection de `X-User-Id`, `X-User-Role` et `X-Employe-Id` vers les services (les en-têtes du client sont supprimés)
+- Rejet des refresh tokens utilisés comme access tokens
 - CORS
 
 Aucune logique métier, aucune base de données.
@@ -20,13 +21,14 @@ Aucune logique métier, aucune base de données.
 | /api/documents/**, /api/ocr/** | document-service | 8085 |
 | /api/contracts/** | contract-service | 8086 |
 
-Chemins publics : `/api/auth/login`, `/actuator/health`.
+Chemins publics : `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/actuator/health`.
 
 ## Lancer seul
 ```bash
-export JWT_SECRET=$(openssl rand -base64 32)
+export JWT_SECRET=$(openssl rand -hex 32)   # texte brut, identique à auth-service
 mvn spring-boot:run
 ```
 
 ## Contrat JWT attendu (émis par auth-service)
-HS256, `sub` = id utilisateur, claim `role` = ADMIN | RH | MANAGER | EMPLOYE.
+HS256, clé en texte brut. Claims : `userId`, `role` (ADMINISTRATEUR | RH | MANAGER | EMPLOYE), `employeId` (optionnel).
+Voir `auth-service/README.md`.
