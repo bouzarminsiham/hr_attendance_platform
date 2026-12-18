@@ -41,12 +41,40 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH}
+      MAIL_STARTTLS: ${MAIL_STARTTLS}
+      MAIL_FROM: ${MAIL_FROM}
     depends_on:
       postgres:
         condition: service_healthy
     networks: [hr-net]   # pas de port publié : accessible uniquement via api-gateway
 
-  # employee-service:    build: ./employee-service    (port 8082, employee_db)
+  # Serveur SMTP de développement : les emails envoyés sont lisibles sur http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+    networks: [hr-net]
+
+  employee-service:
+    build: ./employee-service
+    environment:
+      DB_HOST: postgres
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      AUTH_SERVICE_URL: http://auth-service:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [hr-net]   # pas de port publié : accessible uniquement via api-gateway
+
   # attendance-service:  build: ./attendance-service  (port 8083, attendance_db)
   # leave-service:       build: ./leave-service       (port 8084, leave_db)
   # document-service:    build: ./document-service    (port 8085, document_db, Tesseract)
