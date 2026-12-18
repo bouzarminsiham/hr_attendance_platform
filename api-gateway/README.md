@@ -15,11 +15,13 @@ Aucune logique métier, aucune base de données.
 | Chemin | Service | Port |
 |---|---|---|
 | /api/auth/**, /api/users/** | auth-service | 8081 |
-| /api/employees/**, /api/departments/** | employee-service | 8082 |
+| /api/employes/**, /api/departements/**, /api/postes/**, /api/profils/**, /api/creneaux/** | employee-service | 8082 |
 | /api/attendance/** | attendance-service | 8083 |
 | /api/leaves/** | leave-service | 8084 |
 | /api/documents/**, /api/ocr/** | document-service | 8085 |
 | /api/contracts/** | contract-service | 8086 |
+
+`/internal/**` n'est routé vers aucun service : les appels entre services restent dans le réseau Docker.
 
 Chemins publics : `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/actuator/health`.
 
