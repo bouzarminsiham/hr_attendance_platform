@@ -1,9 +1,8 @@
 package com.example.auth_service.controller;
 
 import tools.jackson.databind.json.JsonMapper;
-import com.example.auth_service.dto.CreateUserRequest;
+import com.example.auth_service.dto.CreateAdminRequest;
 import com.example.auth_service.dto.LoginRequest;
-import com.example.auth_service.entity.RoleUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 //import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -18,6 +17,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -60,11 +60,65 @@ class AuthControllerIntegrationTest {
 
     @Test
     void createUser_withoutAuthentication_shouldReturn403() throws Exception {
-        CreateUserRequest request = new CreateUserRequest("new@test.com", "password123", RoleUser.EMPLOYE, null);
+        CreateAdminRequest request = new CreateAdminRequest("new@test.com", "password123");
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden());
+    }
+
+    // ---------- endpoints internes (employee-service) ----------
+
+    private static final String CLE_INTERNE = "test-internal-key";
+
+    @Test
+    void internalCreate_withoutKey_shouldReturn403() throws Exception {
+        mockMvc.perform(post("/internal/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"emp1@test.com\",\"roleUser\":\"EMPLOYE\",\"employeId\":1}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void internalCreate_withWrongKey_shouldReturn403() throws Exception {
+        mockMvc.perform(post("/internal/users")
+                        .header("X-Internal-Key", "mauvaise-cle")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"emp2@test.com\",\"roleUser\":\"EMPLOYE\",\"employeId\":2}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void internal_createThenDuplicateThenDeactivate() throws Exception {
+        String body = "{\"email\":\"emp3@test.com\",\"roleUser\":\"EMPLOYE\",\"employeId\":3}";
+
+        mockMvc.perform(post("/internal/users")
+                        .header("X-Internal-Key", CLE_INTERNE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        // même email / même employé : 409 (contrat avec employee-service)
+        mockMvc.perform(post("/internal/users")
+                        .header("X-Internal-Key", CLE_INTERNE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(patch("/internal/users/by-employe/3/status")
+                        .header("X-Internal-Key", CLE_INTERNE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"actif\":false}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void internalStatus_unknownEmploye_shouldReturn404() throws Exception {
+        mockMvc.perform(patch("/internal/users/by-employe/9999/status")
+                        .header("X-Internal-Key", CLE_INTERNE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"actif\":false}"))
+                .andExpect(status().isNotFound());
     }
 }

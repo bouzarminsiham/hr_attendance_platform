@@ -46,7 +46,7 @@ public class JwtProvider {
         return builder
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + accessTokenValidityMs))
-                .signWith(key)
+                .signWith(key, Jwts.SIG.HS256) // algorithme imposé, indépendant de la longueur du secret
                 .compact();
     }
 
@@ -57,7 +57,7 @@ public class JwtProvider {
                 .claim("type", "refresh")
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + refreshTokenValidityMs))
-                .signWith(key)
+                .signWith(key, Jwts.SIG.HS256) // algorithme imposé, indépendant de la longueur du secret
                 .compact();
     }
 
