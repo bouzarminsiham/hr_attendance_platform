@@ -56,11 +56,11 @@ public class AuthController {
         return ResponseEntity.ok(userService.listUsers());
     }
 
-    // un RH ne peut pas créer un ADMINISTRATEUR (contrôlé dans UserService)
+    // crée un compte ADMINISTRATEUR (sans employé) ; les comptes employés sont créés par employee-service
     @PostMapping("/users")
-    @PreAuthorize("hasAnyRole('ADMINISTRATEUR','RH')")
-    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request) {
-        return ResponseEntity.status(201).body(userService.createUser(request));
+    @PreAuthorize("hasRole('ADMINISTRATEUR')")
+    public ResponseEntity<UserResponse> createAdministrateur(@Valid @RequestBody CreateAdminRequest request) {
+        return ResponseEntity.status(201).body(userService.createAdministrateur(request));
     }
 
     @PatchMapping("/users/{id}/role")
@@ -70,21 +70,12 @@ public class AuthController {
         return ResponseEntity.ok(userService.updateRole(id, request.role()));
     }
 
-    // activer / désactiver un compte (un RH ne peut pas toucher à un administrateur)
+    // activer / désactiver un compte administrateur (les comptes employés passent par employee-service)
     @PatchMapping("/users/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMINISTRATEUR','RH')")
+    @PreAuthorize("hasRole('ADMINISTRATEUR')")
     public ResponseEntity<Void> updateStatus(@PathVariable Long id,
                                              @Valid @RequestBody UpdateStatusRequest request) {
         userService.setActif(id, request.actif());
-        return ResponseEntity.noContent().build();
-    }
-
-    // appelé par employee-service quand un employé est désactivé / réactivé
-    @PatchMapping("/users/by-employe/{employeId}/status")
-    @PreAuthorize("hasAnyRole('ADMINISTRATEUR','RH')")
-    public ResponseEntity<Void> updateStatusByEmploye(@PathVariable Long employeId,
-                                                      @Valid @RequestBody UpdateStatusRequest request) {
-        userService.setActifByEmployeId(employeId, request.actif());
         return ResponseEntity.noContent().build();
     }
 }
