@@ -25,6 +25,10 @@ public interface EmployeRepository extends JpaRepository<Employe, Long>, JpaSpec
 
     boolean existsByManager_IdEmployeAndActifTrue(Long managerId);
 
+    /** Ids des employés actifs (clôture nocturne du pointage). */
+    @Query("select e.idEmploye from Employe e where e.actif = true order by e.idEmploye")
+    List<Long> findIdsActifs();
+
     /** Pour chaque département : [idDepartement, nombre d'employés actifs]. */
     @Query("select e.departement.idDepartement, count(e) from Employe e " +
             "where e.actif = true and e.departement is not null group by e.departement.idDepartement")
