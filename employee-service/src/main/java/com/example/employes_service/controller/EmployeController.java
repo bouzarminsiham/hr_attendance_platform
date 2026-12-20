@@ -5,6 +5,7 @@ import com.example.employes_service.dto.request.CreateEmployeRequestDTO;
 import com.example.employes_service.dto.request.StatutRequestDTO;
 import com.example.employes_service.dto.request.UpdateEmployeRequestDTO;
 import com.example.employes_service.dto.response.EmployeResponseDTO;
+import com.example.employes_service.dto.response.ProfilResponseDTO;
 import com.example.employes_service.service.EmployeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,12 @@ public class EmployeController {
     @GetMapping("/me")
     public ResponseEntity<EmployeResponseDTO> getMonProfil() {
         return ResponseEntity.ok(employeService.getMonProfil());
+    }
+
+    // Profil horaire de l'employé connecté (créneaux utilisés par le formulaire de correction de pointage)
+    @GetMapping("/me/profil")
+    public ResponseEntity<ProfilResponseDTO> getMonProfilHoraire() {
+        return ResponseEntity.ok(employeService.getMonProfilHoraire());
     }
 
     @GetMapping("/{id}")

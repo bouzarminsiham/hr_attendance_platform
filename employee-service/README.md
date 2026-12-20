@@ -24,6 +24,7 @@ Employés, départements, postes, créneaux et profils horaires (port 8082, base
 | POST | /api/employes | ADMINISTRATEUR, RH (crée la fiche **et** le compte) |
 | GET | /api/employes?departementId=&posteId=&managerId=&actif=&q=&page=&size= | ADMINISTRATEUR, RH (tous) ; MANAGER (son équipe) |
 | GET | /api/employes/me | tout utilisateur connecté ayant une fiche |
+| GET | /api/employes/me/profil | idem : son profil horaire (jours travaillés + créneaux), pour les corrections de pointage |
 | GET | /api/employes/{id} | ADMIN/RH : toute fiche ; MANAGER : son équipe ; EMPLOYE : la sienne |
 | PATCH | /api/employes/{id} | ADMINISTRATEUR, RH |
 | PATCH | /api/employes/{id}/assignment | ADMINISTRATEUR, RH (département, poste, profil, manager) |

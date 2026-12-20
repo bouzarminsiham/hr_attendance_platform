@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { employesApi } from '../api';
 import { useLoad, pageInfo, fullName } from '../components/hooks';
 import { Loading, StatusPill } from '../components/ui';
@@ -17,7 +18,7 @@ export default function Team() {
             <tbody>
               {rows.map((e) => (
                 <tr key={e.idEmploye}>
-                  <td>{e.matricule}</td><td>{fullName(e)}</td><td>{e.posteIntitule}</td>
+                  <td>{e.matricule}</td><td><Link to={`/employes/${e.idEmploye}/mois`}>{fullName(e)}</Link></td><td>{e.posteIntitule}</td>
                   <td>{e.departementNom}</td><td>{e.profilNom}</td><td><StatusPill actif={e.actif} /></td>
                 </tr>
               ))}

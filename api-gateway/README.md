@@ -23,7 +23,7 @@ Aucune logique métier, aucune base de données.
 
 `/internal/**` n'est routé vers aucun service : les appels entre services restent dans le réseau Docker.
 
-Chemins publics : `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/actuator/health`.
+Chemins publics : `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/actuator/health`, `/api/attendance/pointages/qr-code/genere` (QR code de l'écran d'entrée).
 
 ## Lancer seul
 ```bash

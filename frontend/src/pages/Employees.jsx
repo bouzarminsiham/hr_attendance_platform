@@ -62,7 +62,9 @@ export default function Employees() {
                   <td><Link to={`/employes/${e.idEmploye}`}>{fullName(e)}</Link></td>
                   <td>{e.departementNom}</td><td>{e.posteIntitule}</td><td>{e.profilNom}</td>
                   <td><StatusPill actif={e.actif} /></td>
-                  <td className="right"><button className="btn ghost" onClick={() => toggle(e)}>{e.actif ? 'Désactiver' : 'Réactiver'}</button></td>
+                  <td className="right actions">
+                    <Link className="btn ghost" to={`/employes/${e.idEmploye}/mois`}>Calendrier</Link>
+                    <button className="btn ghost" onClick={() => toggle(e)}>{e.actif ? 'Désactiver' : 'Réactiver'}</button></td>
                 </tr>
               ))}
               {rows.length === 0 && <tr><td colSpan="7" className="muted">Aucun employé.</td></tr>}

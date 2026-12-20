@@ -99,3 +99,20 @@ export async function request(path, options = {}) {
   if (!res.ok) throw toError(res, data);
   return data;
 }
+
+// Réponse binaire (image du QR code) : même gestion du token et du renouvellement que request().
+// auth: false pour une route publique : aucun en-tête Authorization n'est envoyé (un token périmé ferait refuser la requête).
+export async function requestBlob(path, { auth = true } = {}) {
+  let res = await send(path, { auth });
+  if (res.status === 401 && auth) {
+    try {
+      await refreshSession();
+    } catch (e) {
+      onAuthLost();
+      throw e;
+    }
+    res = await send(path, { auth });
+  }
+  if (!res.ok) throw toError(res, await parse(res));
+  return res.blob();
+}

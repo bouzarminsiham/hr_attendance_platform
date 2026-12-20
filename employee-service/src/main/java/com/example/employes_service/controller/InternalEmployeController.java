@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /** Réservé aux autres services (clé X-Internal-Key). Non routé par le gateway. */
 @RestController
 @RequestMapping("/internal/employes")
@@ -16,6 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class InternalEmployeController {
 
     private final EmployeService employeService;
+
+    // ids des employés actifs (batch de clôture du pointage)
+    @GetMapping("/actifs")
+    public ResponseEntity<List<Long>> getActifs() {
+        return ResponseEntity.ok(employeService.listerIdsActifs());
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<EmployeInterneDTO> getEmploye(@PathVariable Long id) {

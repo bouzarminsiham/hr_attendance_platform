@@ -10,16 +10,21 @@ export default function Layout() {
   const links = [];
   if (hasRole('ADMINISTRATEUR', 'RH')) links.push(['/employes', 'Employés']);
   if (hasRole('MANAGER')) links.push(['/equipe', 'Mon équipe']);
-  if (user.employeId) links.push(['/profil', 'Mon profil']);
-  if (hasRole('ADMINISTRATEUR')) links.push(['/configuration', 'Configuration'], ['/comptes', 'Comptes']);
+  if (user.employeId) links.push(['/profil', 'Mon profil'], ['/conges', 'Mes congés'],
+    ['/pointage', 'Pointage'], ['/mon-mois', 'Mon mois'], ['/corrections', 'Mes corrections']);
+  if (hasRole('MANAGER', 'ADMINISTRATEUR')) links.push(['/conges/a-valider', 'Congés à valider']);
+  if (hasRole('MANAGER', 'ADMINISTRATEUR')) links.push(['/a-valider', 'Pointage à valider']);
+  if (hasRole('RH', 'ADMINISTRATEUR')) links.push(['/conges/gestion', 'Gestion des congés'], ['/presence', 'Présence'], ['/qr', 'QR code']);
+  if (hasRole('ADMINISTRATEUR')) links.push(['/configuration', 'Configuration'], ['/jours-feries', 'Jours fériés'], ['/comptes', 'Comptes']);
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">Plateforme RH</div>
         <nav>
-          {links.map(([to, label]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>{label}</NavLink>
+          {links.map(([to, label]) => (to === '/qr'
+            ? <a key={to} href={to} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+            : <NavLink key={to} to={to} end={to === '/conges'} className={({ isActive }) => (isActive ? 'active' : '')}>{label}</NavLink>
           ))}
         </nav>
       </aside>

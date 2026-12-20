@@ -51,6 +51,8 @@ security:
       - /api/auth/refresh
       - /api/auth/logout
       - /actuator/health
+      # QR code de pointage affiché sur l'écran d'entrée (aucun compte sur l'écran)
+      - /api/attendance/pointages/qr-code/genere
 
 management:
   endpoints:

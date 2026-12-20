@@ -7,6 +7,7 @@ import com.example.employes_service.dto.request.CreateEmployeRequestDTO;
 import com.example.employes_service.dto.request.UpdateEmployeRequestDTO;
 import com.example.employes_service.dto.response.EmployeInterneDTO;
 import com.example.employes_service.dto.response.EmployeResponseDTO;
+import com.example.employes_service.dto.response.ProfilResponseDTO;
 import com.example.employes_service.entity.Departement;
 import com.example.employes_service.entity.Employe;
 import com.example.employes_service.entity.Poste;
@@ -117,6 +118,20 @@ public class EmployeService {
         return employeMapper.toResponseDTO(trouver(moi));
     }
 
+    /** Profil horaire (jours travaillés + créneaux) de l'employé connecté, pour le formulaire de correction de pointage. */
+    @Transactional(readOnly = true)
+    public ProfilResponseDTO getMonProfilHoraire() {
+        Long moi = currentUser.employeId();
+        if (moi == null) {
+            throw new AucuneFicheEmployeException();
+        }
+        Profil profil = trouver(moi).getProfil();
+        if (profil == null) {
+            throw new NotFoundException("Aucun profil horaire n'est affecté à votre fiche");
+        }
+        return referenceMapper.profil(profil);
+    }
+
     // ---------- modification ----------
 
     @PreAuthorize("hasAnyRole('ADMINISTRATEUR','RH')")
@@ -208,6 +223,11 @@ public class EmployeService {
             dto.setProfil(referenceMapper.profil(e.getProfil()));
         }
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<Long> listerIdsActifs() {
+        return employeRepository.findIdsActifs();
     }
 
     // ---------- utilitaires ----------
