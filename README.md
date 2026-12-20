@@ -12,7 +12,7 @@ Employés, pointage, congés, documents (OCR CIN), signature électronique de co
 | leave-service | Congés, circuit Employé→Manager→RH | 8084 | leave_db |
 | document-service | Documents + OCR CIN | 8085 | document_db |
 | contract-service | Contrats PDF, signature RH→Directeur→Employé | 8086 | contract_db |
-| frontend | React | 3000 | – |
+| frontend | React (nginx en Docker) | 3000 | – |
 | infra | Scripts d'infrastructure (init PostgreSQL) | – | – |
 
 ## Règles
