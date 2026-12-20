@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { employesApi } from '../api';
 
 // Charge des données ; reload() les recharge. deps : valeurs qui relancent le chargement.
 export function useLoad(fn, deps = []) {
@@ -47,3 +48,15 @@ export const DAYS = [
 export const dayLabel = (d) => DAYS.find(([k]) => k === d)?.[1] ?? d;
 export const hhmm = (t) => (t ? String(t).slice(0, 5) : '');
 export const fullName = (e) => (e ? `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() : '');
+
+// Les réponses des services ne contiennent que des identifiants : on retrouve les noms avec la liste des employés
+// (ADMINISTRATEUR et RH : tous ; MANAGER : son équipe).
+export function useEmployeeNames() {
+  const [names, setNames] = useState({});
+  useEffect(() => {
+    employesApi.list({ size: 200 })
+      .then((p) => setNames(Object.fromEntries(pageInfo(p).rows.map((e) => [e.idEmploye, fullName(e)]))))
+      .catch(() => {});
+  }, []);
+  return (id) => names[id] ?? `Employé n° ${id}`;
+}
