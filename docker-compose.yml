@@ -114,11 +114,27 @@ services:
         condition: service_healthy
     networks: [hr-net]   # pas de port publié : accessible uniquement via api-gateway
 
-  # document-service:    build: ./document-service    (port 8085, document_db, Tesseract)
+  document-service:
+    build: ./document-service
+    environment:
+      DB_HOST: postgres
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      EMPLOYEE_SERVICE_URL: http://employee-service:8082
+      STORAGE_DIR: /data/storage
+    volumes:
+      - doc-storage:/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [ hr-net ] # pas de port publié : accessible uniquement via api-gateway
   # contract-service:    build: ./contract-service    (port 8086, contract_db)
 
 volumes:
   pgdata:
+  doc-storage:
 
 networks:
   hr-net:
