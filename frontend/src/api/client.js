@@ -52,14 +52,14 @@ async function parse(res) {
 
 async function send(path, { method = 'GET', body, auth = true } = {}) {
   const headers = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
   try {
     return await fetch(BASE + path, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+      body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,    });
   } catch {
     throw new ApiError(0, 'RESEAU', 'Serveur injoignable : vérifiez que la plateforme est démarrée');
   }

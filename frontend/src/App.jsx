@@ -20,7 +20,7 @@ import Profile from './pages/Profile';
 import QrDisplay from './pages/QrDisplay';
 import Team from './pages/Team';
 import ToValidate from './pages/ToValidate';
-
+import Documents from './pages/Documents';
 // Page d'accueil selon le rôle
 function homePath(user) {
   if (user.role === 'ADMINISTRATEUR' || user.role === 'RH') return '/employes';
@@ -68,6 +68,8 @@ export default function App() {
         <Route path="/login" element={<Navigate to={homePath(user)} replace />} />
         <Route path="/changer-mot-de-passe" element={<ChangePassword />} />
         <Route path="/profil" element={user.employeId ? <Profile /> : <Navigate to={homePath(user)} replace />} />
+        <Route path="/documents" element={user.employeId ? <Documents key="moi" /> : <Navigate to={homePath(user)} replace />} />
+        <Route path="/documents/gestion" element={<Guard roles={['RH']}><Documents key="gestion" gestion /></Guard>} />
         <Route path="/conges" element={user.employeId ? <MyLeaves /> : <Navigate to={homePath(user)} replace />} />
         <Route path="/conges/a-valider" element={<Guard roles={['MANAGER', 'ADMINISTRATEUR']}><LeavesToValidate /></Guard>} />
         <Route path="/conges/gestion" element={<Guard roles={staff}><LeavesAdmin /></Guard>} />
