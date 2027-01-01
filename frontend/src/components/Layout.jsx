@@ -8,6 +8,8 @@ export default function Layout() {
   const navigate = useNavigate();
 
   const links = [];
+  if (user.employeId) links.push(['/documents', 'Mes documents']);
+  if (hasRole('RH')) links.push(['/documents/gestion', 'Gestion documentaire']);
   if (hasRole('ADMINISTRATEUR', 'RH')) links.push(['/employes', 'Employés']);
   if (hasRole('MANAGER')) links.push(['/equipe', 'Mon équipe']);
   if (user.employeId) links.push(['/profil', 'Mon profil'], ['/conges', 'Mes congés'],
@@ -24,7 +26,7 @@ export default function Layout() {
         <nav>
           {links.map(([to, label]) => (to === '/qr'
             ? <a key={to} href={to} target="_blank" rel="noopener noreferrer">{label} ↗</a>
-            : <NavLink key={to} to={to} end={to === '/conges'} className={({ isActive }) => (isActive ? 'active' : '')}>{label}</NavLink>
+            : <NavLink key={to} to={to} end={to === '/conges' || to === '/documents'} className={({ isActive }) => (isActive ? 'active' : '')}>{label}</NavLink>
           ))}
         </nav>
       </aside>

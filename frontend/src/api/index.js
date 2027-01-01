@@ -86,3 +86,23 @@ export const attendanceApi = {
   holidays: () => request(`${A}/jours-feries`),
   addHoliday: (body) => request(`${A}/jours-feries`, { method: 'POST', body }),
 };
+// ---------- document-service ----------
+export const documentsApi = {
+  list: (employeId) => request('/api/documents' + qs({ employeId })),
+  upload: (fichier, typeDocument, employeId) => {
+    const form = new FormData();
+    form.append('fichier', fichier);
+    form.append('typeDocument', typeDocument);
+    if (employeId) form.append('employeId', employeId);
+    return request('/api/documents', { method: 'POST', body: form });
+  },
+  download: (id) => requestBlob(`/api/documents/${id}`),
+  remove: (id) => request(`/api/documents/${id}`, { method: 'DELETE' }),
+};
+export const ocrApi = {
+  cin: (fichier) => {
+    const form = new FormData();
+    form.append('fichier', fichier);
+    return request('/api/ocr/cin', { method: 'POST', body: form });
+  },
+};

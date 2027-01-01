@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { departementsApi, employesApi, postesApi, profilsApi } from '../api';
+import { departementsApi, employesApi, postesApi, profilsApi,ocrApi } from '../api';
 import { useLoad, useNotice, fullName, pageInfo } from '../components/hooks';
 import { Field, Loading, Notice } from '../components/ui';
 
@@ -22,7 +22,20 @@ export default function EmployeeNew() {
     ]);
     return { departements, postes, profils, managers: pageInfo(managers).rows };
   });
-
+const lireCin = async (e) => {
+  const fichier = e.target.files[0];
+  if (!fichier) return;
+  const { ok, result } = await guard(() => ocrApi.cin(fichier), 'CIN lue : vérifiez les champs');
+  if (ok) {
+    setF((s) => ({
+      ...s,
+      lastName: result.nom ?? s.lastName,
+      firstName: result.prenom ?? s.firstName,
+      cin: result.numero ?? s.cin,
+      birthDate: result.dateNaissance ?? s.birthDate,
+    }));
+  }
+};
   const submit = async (e) => {
     e.preventDefault();
     const body = {
@@ -52,6 +65,9 @@ export default function EmployeeNew() {
       {r && !missing && (
         <form className="card form-grid" onSubmit={submit}>
           <Notice notice={notice} />
+          <Field label="Pré-remplir avec une CIN (RH, JPEG ou PNG)">
+            <input type="file" accept="image/jpeg,image/png" onChange={lireCin} />
+          </Field>
           <Field label="Matricule"><input value={f.matricule} onChange={set('matricule')} maxLength={50} required /></Field>
           <Field label="CIN (ex. AB123456)"><input value={f.cin} onChange={set('cin')} pattern="[A-Za-z]{1,2}[0-9]{5,6}" required /></Field>
           <Field label="Nom"><input value={f.lastName} onChange={set('lastName')} required /></Field>
